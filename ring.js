@@ -15,7 +15,9 @@
     '.rl-k details{margin-top:6px;font-size:12.5px;color:var(--svag)}.rl-k details div{white-space:pre-wrap}' +
     '.rl-tag{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;border:1px solid var(--linje2);color:var(--svag);margin-left:6px}' +
     '.rl-tom{margin-top:14px;padding:14px;border:1.5px dashed var(--linje2);border-radius:10px;color:var(--svag);font-size:13.5px}' +
-    '.rl-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:999px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:700;padding:0 6px;margin-left:6px}';
+    '.rl-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:999px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:700;padding:0 6px;margin-left:6px}' +
+    '.tk .rl-badge{margin-left:0;height:18px;min-width:18px;font-size:11px}' +
+    '#lag .knapper[style*="column"] .k{flex:0 0 auto}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   IK.ring = IK.ring || IK.tlf;
 
@@ -115,20 +117,46 @@
   /* ---------- Badge på knappen + menu ---------- */
   function antalNu() { return DATA ? DATA.liste.filter(function (a) { return a.gruppe === 'nu'; }).length : 0; }
   function opdaterBadge() {
-    var b = document.getElementById('rl_badge'), n = antalNu();
-    if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; }
+    var n = antalNu();
+    document.querySelectorAll('.rl-badge').forEach(function (b) { b.textContent = n; b.style.display = n ? '' : 'none'; });
   }
+  var henter = false;
+  function hentBadge() {
+    if (henter || !admin() || !S.pin) return;
+    henter = true;
+    kald('ringListe', [S.pin]).then(function (r) { DATA = r; opdaterBadge(); }).catch(function () {}).then(function () { henter = false; });
+  }
+
+  /* Knap i topbaren (ved siden af Timeoverblik) */
+  var origTegn = window.tegn;
+  window.tegn = function () {
+    origTegn.apply(this, arguments);
+    if (!admin()) return;
+    var top = document.querySelector('.top-indre');
+    if (top && !top.querySelector('.rl-knap')) {
+      var b = document.createElement('button');
+      b.className = 'tk rl-knap'; b.title = 'Ring-ud-liste (serviceaftaler)';
+      b.innerHTML = ik('ring') + '<span class="kun-pc">Ring-ud-liste</span><span class="rl-badge" style="display:none"></span>';
+      b.onclick = function () { hent(); };
+      top.insertBefore(b, top.querySelector('.t-knap') || top.querySelector('[onclick="skiftTema()"]'));
+    }
+    if (DATA) opdaterBadge(); else hentBadge();
+  };
+  setInterval(hentBadge, 15 * 60 * 1000);
+
+  /* ... og i menuen */
   var origMenu = window.visMenu;
   window.visMenu = function () {
     origMenu();
     if (!admin()) return;
     var k = document.querySelector('#lag .knapper'); if (!k) return;
     var b = document.createElement('button'); b.className = 'k';
-    b.innerHTML = ik('ring') + 'Ring-ud-liste<span id="rl_badge" class="rl-badge" style="display:none"></span>';
+    b.innerHTML = ik('ring') + 'Ring-ud-liste<span class="rl-badge" style="display:none"></span>';
     b.onclick = function () { hent(); };
     k.insertBefore(b, k.children[0] || null);
-    if (DATA) opdaterBadge(); else kald('ringListe', [S.pin]).then(function (r) { DATA = r; opdaterBadge(); }).catch(function () {});
+    if (DATA) opdaterBadge(); else hentBadge();
   };
+  if (S.data && document.querySelector('.top-indre')) window.tegn();
 
   window.VXRING = {
     f: function (i, el, ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); var f = FN[i]; if (f) f(el, ev); },
