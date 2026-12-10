@@ -1,0 +1,165 @@
+/* Ventilux Plan – design 2 ("nyt udseende"). Gælder kun når <html data-design="2">.
+   Slås til/fra med ?design=2 / ?design=1 i adressen (huskes på enheden). */
+
+/* ---------- Farver ---------- */
+html[data-design="2"]{
+  --bg:#0a0c11;--flade:#11141b;--flade2:#161a23;--hover:#1b2029;--linje:rgba(255,255,255,.065);--linje2:rgba(255,255,255,.11);
+  --tekst:#eef1f6;--svag:#8c95a6;--svagere:#5c6577;
+  --brand:#6b8cff;--brandsvag:rgba(107,140,255,.12);--brand2:#8f6bff;
+  --service:#f0b44c;--servicesvag:rgba(240,180,76,.09);
+  --gron:#34c38f;--rod:#f2555a;
+  --skygge:0 1px 2px rgba(0,0,0,.3);--skygge2:0 24px 64px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);
+  --r:14px;--blokA:.13;--blokL:66%;
+}
+html[data-design="2"][data-tema="lys"]{
+  --bg:#f3f4f8;--flade:#ffffff;--flade2:#f7f8fb;--hover:#f0f2f7;--linje:#e7e9f0;--linje2:#d6dae4;
+  --tekst:#111827;--svag:#626b7f;--svagere:#9aa2b2;
+  --brand:#3f63f2;--brandsvag:rgba(63,99,242,.08);--brand2:#7a4ff0;
+  --service:#c98a12;--servicesvag:rgba(201,138,18,.08);
+  --skygge:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.04);--skygge2:0 24px 60px rgba(16,24,40,.18);
+  --blokA:.10;--blokL:44%;
+}
+html[data-design="2"] body{background:var(--bg);letter-spacing:-.005em}
+html[data-design="2"][data-tema="moerk"] body{background:radial-gradient(1200px 500px at 15% -10%,rgba(107,140,255,.08),transparent 60%),radial-gradient(900px 400px at 100% 0,rgba(143,107,255,.05),transparent 60%),var(--bg);background-attachment:fixed}
+html[data-design="2"] ::-webkit-scrollbar-thumb{background:var(--linje2);border:3px solid transparent;background-clip:padding-box}
+
+/* ---------- Topbjælke ---------- */
+html[data-design="2"] .top{background:color-mix(in srgb,var(--flade) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--linje)}
+html[data-design="2"] .top-indre{height:60px}
+html[data-design="2"] .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 14px rgba(107,140,255,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+html[data-design="2"] .maerke b{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+html[data-design="2"] .rolle{background:var(--brandsvag);border-color:transparent;color:var(--brand)}
+html[data-design="2"] .tk{height:36px;border-radius:10px;border-color:var(--linje2);background:var(--flade2);font-weight:550;transition:background .12s,border-color .12s,transform .06s}
+html[data-design="2"] .tk:hover{background:var(--hover);border-color:var(--linje2)}
+html[data-design="2"] .tk:active{transform:translateY(1px)}
+html[data-design="2"] .tk.ikon{width:36px}
+html[data-design="2"] .tk.primaer{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand));border-color:transparent;box-shadow:0 4px 14px rgba(107,140,255,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-design="2"] .segment{border-radius:11px;padding:3px;border-color:var(--linje2)}
+html[data-design="2"] .segment button{height:28px;border-radius:8px}
+html[data-design="2"] .datonav{height:72px;border-top:0}
+html[data-design="2"] .datonav .titel{align-items:baseline;gap:12px}
+html[data-design="2"] .datonav .titel b{font-size:26px;font-weight:700;letter-spacing:-.025em}
+html[data-design="2"] .datonav .titel span{font-size:14px}
+
+/* ---------- Personvælger ---------- */
+html[data-design="2"] .personer{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--linje)}
+html[data-design="2"] .personer-indre{padding:10px 24px 12px}
+html[data-design="2"] .chip{height:34px;padding:0 14px 0 5px;border-color:var(--linje2);background:var(--flade);font-weight:550;transition:all .12s}
+html[data-design="2"] .chip:first-child{padding-left:12px}
+html[data-design="2"] .chip .av{width:24px;height:24px;font-size:9.5px;border:0}
+html[data-design="2"] .chip.valgt{background:var(--tekst);color:var(--bg);border-color:var(--tekst)}
+html[data-design="2"] .av{border:0;color:#fff;font-weight:650;background:hsl(var(--h,220) 45% 42%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+
+/* ---------- Nøgletal ---------- */
+html[data-design="2"] main{padding-top:22px}
+html[data-design="2"] .kpi{border:0;background:transparent;gap:12px;overflow:visible}
+html[data-design="2"] .kpi-kort{border:1px solid var(--linje);border-radius:var(--r);background:var(--flade);padding:14px 16px 14px 18px;position:relative;overflow:hidden;box-shadow:var(--skygge)}
+html[data-design="2"] .kpi-kort:first-child{border-left:1px solid var(--linje)}
+html[data-design="2"] .kpi-kort:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--kc,var(--brand))}
+html[data-design="2"] .kpi-kort:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--kc,var(--brand)) 13%,transparent),transparent 70%)}
+html[data-design="2"] .kpi-kort:nth-child(1){--kc:var(--brand)}
+html[data-design="2"] .kpi-kort:nth-child(2){--kc:var(--gron)}
+html[data-design="2"] .kpi-kort:nth-child(3){--kc:var(--brand2)}
+html[data-design="2"] .kpi-kort:nth-child(4){--kc:var(--svagere)}
+html[data-design="2"] .kpi-kort.alarm{--kc:var(--service)}
+html[data-design="2"] .kpi-kort .lbl{font-size:12.5px;font-weight:550}
+html[data-design="2"] .kpi-kort .tal{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:4px;line-height:1.1}
+
+/* ---------- Uge-tavle ---------- */
+html[data-design="2"] .tavle-wrap{border-radius:16px;border-color:var(--linje);box-shadow:var(--skygge);max-height:calc(100vh - 270px)}
+html[data-design="2"] .tavle th,html[data-design="2"] .tavle td{border-color:var(--linje)}
+html[data-design="2"] .tavle thead th{padding:12px 14px 12px;background:color-mix(in srgb,var(--flade) 92%,transparent);backdrop-filter:blur(8px)}
+html[data-design="2"] .tavle thead th .dn{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.07em}
+html[data-design="2"] .tavle thead th .dd{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:13px;color:var(--svag);font-weight:500}
+html[data-design="2"] .tavle thead th .dd .num{font-size:24px;line-height:1;font-weight:700;color:var(--tekst);letter-spacing:-.03em}
+html[data-design="2"] .tavle thead th.idag{box-shadow:none}
+html[data-design="2"] .tavle thead th.idag .dn{color:var(--brand)}
+html[data-design="2"] .tavle thead th.idag .dd{color:var(--brand)}
+html[data-design="2"] .tavle thead th.idag .dd .num{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:10px;padding:4px 8px;box-shadow:0 4px 14px rgba(107,140,255,.35)}
+html[data-design="2"] .tavle th.navn,html[data-design="2"] .tavle td.navn{width:210px;background:var(--flade)}
+html[data-design="2"] .tavle thead th.navn{text-transform:uppercase;font-size:11px;letter-spacing:.07em;font-weight:650}
+html[data-design="2"] .tavle td.navn .rk{font-weight:600;gap:11px}
+html[data-design="2"] .tavle td.navn .av{width:30px;height:30px;font-size:11px}
+html[data-design="2"] .tavle tbody tr:hover td.navn{background:var(--hover)}
+html[data-design="2"] .tavle td.celle{padding:7px}
+html[data-design="2"] .tavle td.celle.idag{background:rgba(107,140,255,.06);box-shadow:inset 1px 0 0 rgba(107,140,255,.25),inset -1px 0 0 rgba(107,140,255,.25)}
+html[data-design="2"] .tavle thead th.idag{background:linear-gradient(180deg,rgba(107,140,255,.14),rgba(107,140,255,.06));box-shadow:inset 1px 0 0 rgba(107,140,255,.25),inset -1px 0 0 rgba(107,140,255,.25),inset 0 2px 0 var(--brand)}
+html[data-design="2"][data-tema="lys"] .tavle td.celle.idag{background:rgba(63,99,242,.04)}
+html[data-design="2"] .celle-indre{gap:6px;min-height:44px}
+html[data-design="2"] .blok{
+  --bh:var(--h,220);
+  border-radius:9px;padding:8px 10px 8px 12px;font-size:12.75px;font-weight:550;line-height:1.35;
+  background:hsl(var(--bh) 75% var(--blokL) / var(--blokA));border:1px solid hsl(var(--bh) 75% var(--blokL) / .18);
+  box-shadow:inset 3px 0 0 hsl(var(--bh) 75% var(--blokL));transition:transform .1s,box-shadow .12s,border-color .12s}
+html[data-design="2"] .blok:hover{transform:translateY(-1px);border-color:hsl(var(--bh) 75% var(--blokL) / .45);background:hsl(var(--bh) 75% var(--blokL) / calc(var(--blokA) + .05));box-shadow:inset 3px 0 0 hsl(var(--bh) 75% var(--blokL)),0 6px 18px rgba(0,0,0,.25)}
+html[data-design="2"] .blok .bn{font-weight:500}
+html[data-design="2"] .blok.service{--bh:38;background:var(--servicesvag);border:1px solid rgba(240,180,76,.25);box-shadow:inset 3px 0 0 var(--service)}
+html[data-design="2"] .blok.service:hover{box-shadow:inset 3px 0 0 var(--service),0 6px 18px rgba(0,0,0,.25);border-color:rgba(240,180,76,.5);background:rgba(240,180,76,.14)}
+html[data-design="2"] .blok.service:before{content:"🔧";font-size:11px;margin-right:5px}
+html[data-design="2"] .blok.ferie{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--linje) 6px 7px);border:1px dashed var(--linje2);box-shadow:none;color:var(--svag);font-weight:500}
+html[data-design="2"] .blok.ferie:hover{transform:none;box-shadow:none}
+html[data-design="2"] .tilfoej{border-radius:9px}
+html[data-design="2"] td.celle:hover .tilfoej{border-color:var(--linje2);color:var(--svag);background:var(--flade2)}
+html[data-design="2"] .ufordelt td{background:color-mix(in srgb,var(--service) 4%,var(--flade))}
+html[data-design="2"] .ufordelt td.navn .rk{color:var(--service)}
+
+/* ---------- Lister / dag-visning ---------- */
+html[data-design="2"] .liste,html[data-design="2"] .pkort{border-radius:var(--r);box-shadow:var(--skygge)}
+html[data-design="2"] .pkort .ph{padding:12px 14px}
+html[data-design="2"] .pkort .ph .av{width:30px;height:30px;font-size:11px}
+html[data-design="2"] .pkort .ph .antal{background:var(--flade2);border:1px solid var(--linje2);border-radius:999px;padding:1px 8px;font-weight:600}
+html[data-design="2"] .raekke{padding:13px 14px}
+html[data-design="2"] .raekke .mk{width:4px;background:hsl(var(--h,220) 75% var(--blokL))}
+html[data-design="2"] .raekke.service .mk{background:var(--service)}
+html[data-design="2"] .raekke.fri .mk{background:var(--linje2)}
+html[data-design="2"] .raekke.fri .titel{font-weight:500}
+html[data-design="2"] .raekke .titel{font-weight:600}
+html[data-design="2"] .sektion{font-weight:700;letter-spacing:.08em}
+html[data-design="2"] .mdag h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+html[data-design="2"] .tom{border-radius:var(--r)}
+
+/* ---------- Ark / dialoger ---------- */
+html[data-design="2"] .slor{background:rgba(4,6,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html[data-design="2"] .ark{border-radius:20px 20px 0 0;border-color:var(--linje2);padding:8px 22px calc(22px + env(safe-area-inset-bottom))}
+html[data-design="2"] .ark h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+html[data-design="2"] .ark .boks{border-radius:12px}
+html[data-design="2"] .k{height:44px;border-radius:12px;font-weight:600;border-color:var(--linje2);background:var(--flade2);transition:background .12s,transform .06s}
+html[data-design="2"] .k:active{transform:translateY(1px)}
+html[data-design="2"] .k.primaer{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand));border-color:transparent;box-shadow:0 6px 18px rgba(107,140,255,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-design="2"] .felt input,html[data-design="2"] .felt textarea{border-radius:11px;background:var(--flade2)}
+html[data-design="2"] .toast{border-radius:12px;box-shadow:var(--skygge2);font-weight:600}
+
+/* ---------- PIN ---------- */
+html[data-design="2"] .pin{background:radial-gradient(600px 400px at 50% 20%,rgba(107,140,255,.16),transparent 70%)}
+html[data-design="2"] .pinboks{border-radius:22px;padding:38px 30px;border-color:var(--linje2)}
+html[data-design="2"] .pinboks .logo{width:56px;height:56px;border-radius:16px;font-size:26px}
+html[data-design="2"] .pinboks h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
+html[data-design="2"] .pinboks input{border-radius:14px;background:var(--flade2)}
+
+/* ---------- Ring-ud / Serviceaftaler-siderne ---------- */
+html[data-design="2"] .rl-kpi button{border-radius:14px}
+html[data-design="2"] .rl-liste,html[data-design="2"] .rl-det{border-radius:16px}
+
+@media (min-width:900px){
+  html[data-design="2"] .ark{border-radius:20px}
+}
+@media (max-width:899px){
+  html[data-design="2"] .top-indre{height:56px;gap:6px}
+  html[data-design="2"] .top-indre .sa-knap,html[data-design="2"] .top-indre .t-knap{display:none}   /* ligger i menuen / bundbjælken */
+  html[data-design="2"] .top-indre .tk{height:38px;min-width:38px}
+  html[data-design="2"] .rl-knap{position:relative;width:38px;padding:0;justify-content:center}
+  html[data-design="2"] .rl-knap .rl-badge{position:absolute;top:-5px;right:-6px}
+  html[data-design="2"] .datonav{height:60px}
+  html[data-design="2"] .datonav .titel b{font-size:21px}
+  html[data-design="2"] .personer-indre{padding:8px 12px 10px}
+  html[data-design="2"] .kpi{gap:8px}
+  html[data-design="2"] .kpi-kort{padding:11px 12px 11px 14px}
+  html[data-design="2"] .kpi-kort .tal{font-size:23px}
+  html[data-design="2"] .kpi-kort .lbl{font-size:11.5px}
+  html[data-design="2"] .bund{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:20px;border:1px solid var(--linje2);
+    background:color-mix(in srgb,var(--flade) 82%,transparent);backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px);
+    box-shadow:var(--skygge2);padding:6px}
+  html[data-design="2"] .bund button{border-radius:14px;font-weight:600;padding:7px 4px}
+  html[data-design="2"] .bund button.on{background:var(--brandsvag)}
+  html[data-design="2"] main{padding-bottom:120px}
+}
