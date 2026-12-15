@@ -95,6 +95,15 @@
       a.iListe = !!a.besoegListe.length;
       a.ingenDok = /ingen aftale/i.test(a.status);
     });
+    var rap = (DATA.rapporter && DATA.rapporter.liste) || [];
+    ud.forEach(function (a) {
+      var nk = norm(a.kunde);
+      a.rapporter = rap.filter(function (r) {
+        if (r.id && a.id) return r.id === a.id;
+        var rk = norm(r.kunde);
+        return rk.length >= 5 && (nk.indexOf(rk) >= 0 || rk.indexOf(nk) >= 0);
+      });
+    });
     LISTE = ud;
   }
   function find(k) { return LISTE.filter(function (a) { return a.nogle === k; })[0] || null; }
@@ -242,6 +251,7 @@
       (a.note ? '<div class="rl-note">📌 ' + esc(a.note) + '</div>' : '') +
       (a.tjek ? '<div class="sa-tjek"><b>Skal tjekkes</b><ul style="margin:4px 0 0;padding:0">' + a.tjek.split(/;\s*/).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
       '<div class="rl-sektion">Besøg (' + a.besoegListe.length + ')</div>' + besoegHtml(a) +
+      rapportHtml(a) +
       historikHtml(a) +
       '<div class="sa-links">' + (a.raekke ? '<a class="tk" target="_blank" href="' + esc(arkLink(DATA.kartotekGid, a.raekke)) + '">' + ik('ark') + 'Ret i Kartotek</a>' : '') +
       (a.naeste ? '<a class="tk" target="_blank" href="' + esc(arkLink(a.naeste.gid, a.naeste.raekke)) + '">' + ik('kal') + 'Næste besøg i arket</a>' : '') + '</div>' +
@@ -255,6 +265,17 @@
       return '<li class="' + (a.naeste === b ? 'naeste' : '') + '"><span><b>' + kortD(d) + (b.til ? '–' + kortD(b.til) : '') + '</b><small>' + (dato(d) ? UGEDAG[dato(d).getDay()] + '. · ' + esc(b.fane.replace('Service oversigt ', '')) : '') + '</small></span>' +
         '<span style="min-width:0"><span>' + esc(b.opgave || '–') + '</span>' + (b.note ? '<small>📌 ' + esc(b.note) + '</small>' : '') + '</span>' +
         '<span class="h" style="text-align:right"><span class="sa-st ' + s[0] + '">' + esc(s[1]) + '</span><br><a target="_blank" href="' + esc(arkLink(b.gid, b.raekke)) + '">åbn i arket ↗</a></span></li>';
+    }).join('') + '</ul>';
+  }
+  function rapportHtml(a) {
+    var l = a.rapporter || [];
+    var h = '<div class="rl-sektion">Servicerapporter (' + l.length + ')</div>';
+    if (!l.length) return h + '<div class="rl-hjaelp" style="font-size:13px">' + (DATA.rapporter && DATA.rapporter.fejl ? 'Kunne ikke hente rapporterne fra OneDrive.' : 'Ingen servicerapporter endnu. Rapporter fra Ventilux Pro dukker op her automatisk.') + '</div>';
+    return h + '<ul class="sa-bes">' + l.map(function (r) {
+      var d = dato(r.dato);
+      return '<li><span><b>' + kortD(r.dato) + '</b><small>' + (d ? UGEDAG[d.getDay()] + '. · ' + d.getFullYear() : '') + '</small></span>' +
+        '<span style="min-width:0"><span>📄 Servicerapport – ' + esc(r.kunde) + '</span><small>' + esc(r.fil) + (r.kb ? ' · ' + (r.kb > 1024 ? tal(r.kb / 1024) + ' MB' : r.kb + ' kB') : '') + '</small></span>' +
+        '<span class="h" style="text-align:right"><a target="_blank" rel="noopener" href="' + esc(r.url) + '">Åbn PDF ↗</a></span></li>';
     }).join('') + '</ul>';
   }
   function historikHtml(a) {
