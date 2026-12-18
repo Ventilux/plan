@@ -253,7 +253,12 @@
   function hentBadge() {
     if (henter || !admin() || !S.pin || EL) return;
     henter = true;
-    kald('forslagListe', [S.pin, false]).then(function (r) { DATA = r; opdaterBadge(); }).catch(function () {}).then(function () { henter = false; });
+    kald('forslagListe', [S.pin, false]).then(function (r) {
+      DATA = r; LEDIG = {};
+      (r.kalender && r.kalender.dage || []).forEach(function (d) { LEDIG[d.dato] = d; });
+      opdaterBadge();
+      if (EL) { if (!VALGT && r.forslag.length && window.innerWidth > 860) VALGT = r.forslag[0].id; tegnListe(); tegnDetalje(); }
+    }).catch(function () {}).then(function () { henter = false; if (EL && !DATA) hent(); });
   }
   var origTegn = window.tegn;
   window.tegn = function () {
