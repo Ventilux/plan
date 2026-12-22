@@ -130,7 +130,10 @@ table.tavle{border-collapse:separate;border-spacing:0;width:100%;min-width:900px
 .tavle td.celle{padding:6px;height:1px}
 .tavle td.celle.idag{background:var(--brandsvag)}
 .tavle td.celle.weekend{background:var(--flade2)}
-.celle-indre{display:flex;flex-direction:column;gap:4px;min-height:40px;height:100%}
+.celle-indre{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:40px;height:100%}
+.celle-indre>.blok{flex:1 1 96px;min-width:0}
+.celle-indre>.tilfoej{flex:1 1 100%}
+.rnr{font-size:11px;font-weight:600;color:var(--svag);letter-spacing:.02em}
 .blok{border-radius:6px;padding:6px 8px 6px 9px;font-size:12.5px;line-height:1.35;cursor:pointer;background:var(--flade2);border:1px solid var(--linje);box-shadow:inset 2px 0 0 var(--brand);word-break:break-word}
 .blok:hover{border-color:var(--linje2);background:var(--hover)}
 .blok .bn{font-size:11.5px;margin-top:2px;color:var(--svag);display:flex;align-items:center;gap:4px}
@@ -225,7 +228,7 @@ td.celle:hover .tilfoej{border-color:var(--linje2);color:var(--svag)}
 @supports not (height:100dvh){.ark{max-height:calc(100vh - env(safe-area-inset-top) - 12px)}}
 </style>
 <link rel="stylesheet" href="design2.css?v=1">
-<link rel="stylesheet" href="design3.css?v=1">
+<link rel="stylesheet" href="design3.css?v=2">
 </head>
 <body>
 <script>try{document.documentElement.setAttribute('data-tema',localStorage.getItem('vxplan_tema')==='lys'?'lys':'moerk')}catch(e){}</script>
@@ -248,7 +251,7 @@ var API = 'https://script.google.com/macros/s/AKfycbxxlIps5EA_Od25hsEyS2sXHtv3zT
       withSuccessHandler: function (f) { ok = f; return o; },
       withFailureHandler: function (f) { fejl = f; return o; }
     };
-    ['planHent', 'planGem'].forEach(function (fn) { o[fn] = function () { kald(fn, [].slice.call(arguments), ok, fejl); }; });
+    ['planHent', 'planGem', 'planOpgaveSlet', 'planOpgaveFlyt'].forEach(function (fn) { o[fn] = function () { kald(fn, [].slice.call(arguments), ok, fejl); }; });
     return o;
   }});
 })();
@@ -368,6 +371,7 @@ function ref(o) { REF.push(o); return REF.length - 1; }
 function opgRaekke(o, dato, visNavn) {
   var fri = erFri(o.tekst), meta = [];
   if (visNavn) meta.push('<span>' + ik('person') + esc(o.navn) + '</span>');
+  if (o.ref) meta.push('<span class="rnr">' + esc(o.ref) + '</span>');
   if (o.note) meta.push('<span class="notetag">' + ik('note') + 'Note</span>');
   return '<div class="raekke' + (fri ? ' fri' : '') + '" onclick="visDetalje(' + ref({t: 'opg', o: o, dato: dato}) + ')"><span class="mk"></span>' +
     '<div class="krop"><div class="titel">' + esc(o.tekst || 'Se note') + '</div>' + (meta.length ? '<div class="meta">' + meta.join('') + '</div>' : '') + '</div>' +
@@ -444,10 +448,10 @@ function visTavle() {
       h += '<td class="celle' + (d.dato === idag ? ' idag' : '') + (erWeekend(d.dato) ? ' weekend' : '') + '"><div class="celle-indre">';
       m.op.forEach(function (o) {
         var fri = erFri(o.tekst);
-        h += '<div class="blok' + (fri ? ' ferie' : '') + '" onclick="visDetalje(' + ref({t: 'opg', o: o, dato: d.dato}) + ')">' + esc(o.tekst || 'Se note') + (o.note ? '<div class="bn">' + ik('note') + 'Note</div>' : '') + '</div>';
+        h += '<div class="blok' + (fri ? ' ferie' : '') + '" onclick="visDetalje(' + ref({t: 'opg', o: o, dato: d.dato}) + ')">' + esc(o.tekst || 'Se note') + (o.ref || o.note ? '<div class="bn">' + (o.ref ? '<span class="rnr">' + esc(o.ref) + '</span>' : '') + (o.note ? ik('note') + 'Note' : '') + '</div>' : '') + '</div>';
       });
       m.sv.forEach(function (s) { h += '<div class="blok service" onclick="visDetalje(' + ref({t: 'srv', s: s, dato: d.dato}) + ')">' + esc(s.kunde) + '<div class="bn"><i class="prik ' + statusKlasse(s.status) + '"></i>Service</div></div>'; });
-      if (S.rolle === 'admin' && !m.op.length) h += '<button class="tilfoej" title="Tilføj opgave" onclick="nyOpgave(\'' + d.dato + '\',[\'' + jsq(p) + '\'])">' + ik('plus') + '</button>';
+      if (S.rolle === 'admin') h += '<button class="tilfoej" title="Tilføj opgave" onclick="nyOpgave(\'' + d.dato + '\',[\'' + jsq(p) + '\'])">' + ik('plus') + '</button>';
       h += '</div></td>';
     });
     h += '</tr>';
@@ -534,13 +538,20 @@ function visDetalje(i) {
     var o = r.o, fri = erFri(o.tekst), tl = tlfListe(o.tekst + ' ' + o.note);
     h += '<div class="over">' + av(o.navn) + esc(o.navn) + ' · ' + esc(stort(langDato(r.dato))) + '</div>';
     h += '<h2>' + esc(o.tekst || 'Opgave') + '</h2>';
+    var info = [];
+    if (o.ref) info.push('<b>' + esc(o.ref) + '</b>');
+    if (o.kilde === 'iOpgave') info.push('fra iOpgave');
+    if (o.antal > 1) info.push('opgave ' + (o.idx + 1) + ' af ' + o.antal + ' denne dag');
+    if (info.length) h += '<div class="under">' + info.join(' · ') + '</div>';
     if (o.note) h += '<div class="boks note"><h4>Note</h4>' + linkify(o.note) + '</div>';
     else if (!fri) h += '<div class="lille" style="margin-top:8px">Ingen note til denne opgave.</div>';
     var andre = o.med || (dagMed(r.dato) || {opgaver: []}).opgaver.filter(function (x) { return x.navn !== o.navn && x.tekst && x.tekst === o.tekst; }).map(function (x) { return x.navn; });
     if (andre.length) h += '<div class="boks"><h4>Også på opgaven</h4>' + esc(andre.join(', ')) + '</div>';
     h += '<div class="knapper">' + (fri || !o.tekst ? '' : '<a class="k primaer" href="' + maps(o.tekst) + '" target="_blank">' + ik('rute') + 'Vis rute</a>');
     tl.forEach(function (n) { h += ringKnap(n); });
-    if (S.rolle === 'admin') h += '<button class="k" onclick="retOpgave(' + i + ')">' + ik('ret') + 'Ret</button>';
+    if (S.rolle === 'admin' && (o.tekst || o.note)) h += '<button class="k" onclick="retOpgave(' + i + ')">' + ik('ret') + 'Ret</button>' +
+      (o.tekst ? '<button class="k" onclick="flytOpgave(' + i + ')">↔ Flyt</button>' : '') +
+      '<button class="k fare" onclick="sletOpgave(' + i + ', this)">' + ik('slet') + 'Slet</button>';
     h += '<button class="k" onclick="lukArk()">Luk</button></div>';
   } else {
     var s = r.s, t2 = tlfListe(s.kontakt);
@@ -560,21 +571,52 @@ function visDetalje(i) {
 /* ---------- Ark: ny / ret opgave (ledelse) ---------- */
 var FORM = null;
 function nyOpgave(dato, navne) { FORM = {ny: true, dato: dato, til: dato, navne: navne.slice(), tekst: '', note: ''}; visForm(); }
-function retOpgave(i) { var r = REF[i]; FORM = {ny: false, dato: r.dato, til: r.dato, navne: [r.o.navn], tekst: r.o.tekst, note: r.o.note}; visForm(); }
+function retOpgave(i) { var r = REF[i]; FORM = {ny: false, ret: {navn: r.o.navn, dato: r.dato, idx: r.o.idx, tekst: r.o.tekst}, dato: r.dato, til: r.dato, navne: [r.o.navn], tekst: r.o.tekst, note: r.o.note}; visForm(); }
+function sletOpgave(i, b) {
+  var r = REF[i], o = r.o;
+  if (!b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.innerHTML = 'Klik igen for at slette kun denne opgave'; return; }
+  b.disabled = true; b.textContent = 'Sletter…';
+  google.script.run.withSuccessHandler(function (x) {
+    if (x && x.fejl) { toast(x.fejl); b.disabled = false; return; }
+    lukArk(); toast('Opgaven er slettet – de andre på dagen står uændret'); indlaes(false, true);
+  }).withFailureHandler(function (e) { toast('Kunne ikke slette: ' + (e && e.message || 'fejl')); b.disabled = false; }).planOpgaveSlet(S.pin, {navn: o.navn, dato: r.dato, idx: o.idx, tekst: o.tekst});
+}
+var FLYT = null;
+function flytOpgave(i) { var r = REF[i]; FLYT = {r: r, dato: r.dato, navn: r.o.navn}; visFlyt(); }
+function visFlyt() {
+  var f = FLYT, ch = '';
+  S.personer.forEach(function (p) { ch += '<button type="button" class="chip' + (f.navn === p ? ' valgt' : '') + '" onclick="FLYT.dato=document.getElementById(\'fl_dato\').value;FLYT.navn=\'' + jsq(p) + '\';visFlyt()">' + esc(p) + '</button>'; });
+  aabnArk('<h2>Flyt opgave</h2><div class="under">' + esc(f.r.o.tekst) + (f.r.o.ref ? ' · ' + esc(f.r.o.ref) : '') + '</div>' +
+    '<div class="felt"><label>Ny dato</label><input type="date" id="fl_dato" value="' + f.dato + '"></div>' +
+    '<div class="felt"><label>Medarbejder</label><div class="vaelg">' + ch + '</div></div>' +
+    '<div class="knapper"><button class="k primaer" id="fl_ok" onclick="flytGem()">Flyt</button><button class="k" onclick="lukArk()">Annullér</button></div>' +
+    '<div class="lille" style="margin-top:10px">Kun denne opgave flyttes. Den lægges bagerst på den nye dag – intet erstattes. Står der fravær, flyttes intet.</div>');
+}
+function flytGem() {
+  var f = FLYT, o = f.r.o, b = document.getElementById('fl_ok');
+  f.dato = document.getElementById('fl_dato').value;
+  if (!f.dato) return toast('Vælg en dato');
+  b.disabled = true; b.textContent = 'Flytter…';
+  google.script.run.withSuccessHandler(function (x) {
+    if (x && x.fejl) { toast(x.fejl); b.disabled = false; b.textContent = 'Flyt'; return; }
+    lukArk(); toast('Flyttet til ' + f.navn.split(' ')[0] + ' ' + kortDato(f.dato)); indlaes(false, true);
+  }).withFailureHandler(function (e) { toast('Kunne ikke flytte: ' + (e && e.message || 'fejl')); b.disabled = false; b.textContent = 'Flyt'; })
+    .planOpgaveFlyt(S.pin, {navn: o.navn, dato: f.r.dato, idx: o.idx, tekst: o.tekst, tilDato: f.dato, tilNavn: f.navn});
+}
 function visForm() {
   var f = FORM, ch = '';
   S.personer.forEach(function (p) { ch += '<button type="button" class="chip' + (f.navne.indexOf(p) >= 0 ? ' valgt' : '') + '" onclick="formPerson(\'' + jsq(p) + '\')">' + esc(p) + '</button>'; });
-  aabnArk('<h2>' + (f.ny ? 'Ny opgave' : 'Ret opgave') + '</h2><div class="under">Gemmes direkte i renseplanen.</div>' +
+  var dDel = f.ny ? '<div class="raekke2">' : '<div style="display:none"><div class="raekke2">';
+  aabnArk('<h2>' + (f.ny ? 'Ny opgave' : 'Ret opgave') + '</h2><div class="under">' + (f.ny ? 'Gemmes direkte i renseplanen.' : esc(f.ret.navn) + ' · ' + esc(kortDato(f.dato)) + ' – kun denne opgave ændres. Brug Flyt for at skifte dag.') + '</div>' +
     '<div class="felt"><label>Opgave / adresse</label><input id="f_tekst" value="' + esc(f.tekst) + '" placeholder="Fx Brandholms Allé 1A"></div>' +
     '<div class="felt"><label>Note til medarbejderen (valgfri)</label><textarea id="f_note" placeholder="Fx: Ring til viceværten på 22 33 44 55 ved ankomst. Nøgle i boks 4.">' + esc(f.note) + '</textarea></div>' +
-    '<div class="raekke2"><div class="felt"><label>Dato</label><input type="date" id="f_dato" value="' + f.dato + '"></div>' +
+    dDel + '<div class="felt"><label>Dato</label><input type="date" id="f_dato" value="' + f.dato + '"></div>' +
     '<div class="felt"><label>Til og med</label><input type="date" id="f_til" value="' + f.til + '"></div></div>' +
     '<div class="lille" style="margin-top:8px"><label><input type="checkbox" id="f_weekend"> Medtag lørdag og søndag</label></div>' +
-    '<div class="felt"><label>Medarbejdere</label><div class="vaelg">' + ch + '</div></div>' +
+    '<div class="felt"><label>Medarbejdere</label><div class="vaelg">' + ch + '</div></div>' + (f.ny ? '' : '</div>') +
     '<div class="knapper"><button class="k primaer" id="f_gem" onclick="formGem()">Gem</button>' +
-    (f.ny ? '' : '<button class="k fare" onclick="formSlet(this)">' + ik('slet') + 'Fjern</button>') +
     '<button class="k" onclick="lukArk()">Annullér</button></div>' +
-    '<div class="lille" style="margin-top:10px">Står der allerede noget på dagen, bliver det erstattet. Alt gemmes også i opgave-arkivet.</div>');
+    '<div class="lille" style="margin-top:10px">' + (f.ny ? 'Står der allerede noget på dagen, lægges den nye opgave ved siden af – intet erstattes.' : 'De andre opgaver på dagen bliver ikke rørt.') + '</div>');
   setTimeout(function () { var x = document.getElementById('f_tekst'); if (x) x.focus(); }, 50);
 }
 function formLaes() { FORM.tekst = document.getElementById('f_tekst').value; FORM.note = document.getElementById('f_note').value; FORM.dato = document.getElementById('f_dato').value; FORM.til = document.getElementById('f_til').value || FORM.dato; FORM.weekend = document.getElementById('f_weekend').checked; }
@@ -582,17 +624,16 @@ function formPerson(p) { formLaes(); var i = FORM.navne.indexOf(p); if (i >= 0) 
 function formGem(slet) {
   formLaes();
   if (!FORM.navne.length) return toast('Vælg mindst én medarbejder');
-  if (!slet && !FORM.tekst.trim() && !FORM.note.trim()) return toast('Skriv en opgave');
+  if (!FORM.tekst.trim()) return toast('Skriv en opgave');
   if (FORM.til < FORM.dato) FORM.til = FORM.dato;
   var b = document.getElementById('f_gem'); if (b) { b.disabled = true; b.textContent = 'Gemmer…'; }
-  var data = {dato: FORM.dato, til: FORM.til, navne: FORM.navne, tekst: slet ? '' : FORM.tekst, note: slet ? '' : FORM.note, weekend: FORM.weekend};
+  var data = {dato: FORM.dato, til: FORM.til, navne: FORM.navne, tekst: FORM.tekst, note: FORM.note, weekend: FORM.weekend, ret: FORM.ret || null};
   google.script.run.withSuccessHandler(function (r) {
     if (r && r.fejl) { toast(r.fejl); if (b) { b.disabled = false; b.textContent = 'Gem'; } return; }
-    lukArk(); toast(slet ? 'Opgaven er fjernet' : 'Gemt (' + r.antal + (r.antal === 1 ? ' dag' : ' felter') + ')' + (r.mangler && r.mangler.length ? ' – nogle datoer findes ikke i renseplanen' : ''));
+    lukArk(); toast('Gemt (' + r.antal + (r.antal === 1 ? ' felt' : ' felter') + ')' + (r.sprunget && r.sprunget.length ? ' – ' + r.sprunget.length + ' stod der allerede' : '') + (r.mangler && r.mangler.length ? ' – nogle datoer findes ikke i renseplanen' : ''));
     indlaes(false, true);
   }).withFailureHandler(function (e) { toast('Kunne ikke gemme: ' + (e && e.message || 'fejl')); if (b) { b.disabled = false; b.textContent = 'Gem'; } }).planGem(S.pin, data);
 }
-function formSlet(b) { if (b.getAttribute('data-ok')) return formGem(true); b.setAttribute('data-ok', '1'); b.innerHTML = 'Klik igen for at fjerne'; }
 
 /* ---------- Kalender-abonnement ---------- */
 function visKalender() {
@@ -639,8 +680,8 @@ start();
 <script src="adresse.js"></script>
 <script src="ring.js?v=4"></script>
 <script src="aftaler.js?v=2"></script>
-<script src="forslag.js?v=2"></script>
+<script src="forslag.js?v=3"></script>
 <script src="design2.js?v=1"></script>
-<script src="design3.js?v=1"></script>
+<script src="design3.js?v=2"></script>
 </body>
 </html>

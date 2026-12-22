@@ -203,11 +203,21 @@
       }
       bars.forEach(function (b) {
         var x = b.x, n = b.slut - b.start + 1, r2;
+        if (x.multi) {                                             // flere opgaver samme dag: kort side om side (ældste først)
+          r += '<div class="d3-multi" style="grid-column:' + (b.start + 1) + ';grid-row:' + (b.bane + 1) + '">';
+          x.multi.forEach(function (y) {
+            var r3 = ref({t: 'opg', o: y.o, dato: y.dato});
+            r += '<button class="d3-bar d3-mk' + (y.fri ? ' fri' : '') + '" style="--h:' + hueSted(y.titel) + ';--i:' + (anim++) + '" onclick="visDetalje(' + r3 + ')">' +
+              '<span class="bt">' + esc(y.titel) + '</span>' + (y.o.ref || y.note ? '<span class="bu">' + (y.o.ref ? esc(y.o.ref) : '') + (y.note ? (y.o.ref ? ' · ' : '') + '📝 note' : '') + '</span>' : '') + '</button>';
+          });
+          r += '</div>';
+          return;
+        }
         if (x.srv) r2 = ref({t: 'srv', s: x.srv, dato: x.dato});
         else r2 = ref({t: 'opg', o: x.o, dato: x.dato});
         var fra = tilDato(b.datoer[0]), til = tilDato(b.datoer[b.datoer.length - 1]);
         var under = x.srv ? '<i class="prik ' + statusKlasse(x.srv.status) + '"></i>' + esc(x.srv.status) + (x.srv.opgave ? ' · ' + esc(x.srv.opgave) : '')
-          : n > 1 ? DAGE[fra.getDay()].slice(0, 3) + '–' + DAGE[til.getDay()].slice(0, 3) + ' · ' + n + ' dage' : '';
+          : n > 1 ? DAGE[fra.getDay()].slice(0, 3) + '–' + DAGE[til.getDay()].slice(0, 3) + ' · ' + n + ' dage' : (x.o && x.o.ref ? esc(x.o.ref) : '');
         r += '<button class="d3-bar' + (x.srv ? ' srv' : x.fri ? ' fri' : '') + (n > 1 ? ' lang' : '') + '" style="grid-column:' + (b.start + 1) + '/span ' + n + ';grid-row:' + (b.bane + 1) + ';--h:' + (x.srv ? 38 : hueSted(x.titel)) + ';--i:' + (anim++) + '" onclick="visDetalje(' + r2 + ')">' +
           '<span class="bt">' + (x.srv ? '🔧 ' : '') + esc(x.titel) + '</span>' + (under || x.note ? '<span class="bu">' + under + (x.note ? (under ? ' · ' : '') + '📝 note' : '') + '</span>' : '') + '</button>';
       });
@@ -218,9 +228,11 @@
       dage.forEach(function (d, i) {
         var m = mine(d, p);
         m.op.forEach(function (o) { var fri = erFri(o.tekst); items.push({dag: i, dato: d.dato, key: 'o:' + (fri ? 'fri' : String(o.tekst).trim().toLowerCase()) + (o.note ? '|' + o.note : ''), titel: o.tekst || 'Se note', o: o, fri: fri, note: !!o.note}); });
+        var opg = items.filter(function (x) { return x.dag === i && x.o; });
+        if (opg.length > 1) { items = items.filter(function (x) { return opg.indexOf(x) < 0; }); items.push({dag: i, dato: d.dato, key: 'multi:' + i, multi: opg, enkelt: true, fri: opg.every(function (x) { return x.fri; })}); }
         m.sv.forEach(function (s) { items.push({dag: i, dato: d.dato, key: 's:' + s.kunde, titel: s.kunde, srv: s, enkelt: false}); });
       });
-      var travl = items.filter(function (x) { return !x.fri; }).length;
+      var travl = items.reduce(function (n, x) { return n + (x.multi ? x.multi.filter(function (y) { return !y.fri; }).length : x.fri ? 0 : 1); }, 0);
       h += raekke(avp(p) + '<span class="pn"><b>' + esc(p) + '</b><small>' + (travl ? travl + ' opgave' + (travl > 1 ? 'r' : '') : 'Intet planlagt') + '</small></span>', items, '', p);
     });
     if (!S.person) {

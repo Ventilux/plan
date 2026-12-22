@@ -334,3 +334,7 @@ html[data-design="3"] .rl-seg{border-radius:13px;background:var(--glas)}
   html[data-design="3"] *,html[data-design="3"] *:before,html[data-design="3"] *:after{animation:none!important;transition:none!important}
 }
 @media print{#d3-side,.d3-hero{display:none!important}html[data-design="3"] body{padding-left:0!important}html[data-design="3"] body:before{display:none}}
+/* flere opgaver samme dag: kort side om side, brydes til ny linje når der ikke er plads */
+.d3-multi{position:relative;z-index:1;margin:0 5px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-width:0}
+.d3-multi .d3-bar.d3-mk{margin:0;flex:1 1 92px;min-width:0;padding:6px 9px 6px 11px}
+.d3-multi .d3-bar.d3-mk .bt{padding-right:0;font-size:12.5px}
